@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Gold Foil Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Gold Foil demo: one stage, live controls (beam, atom model, view), an observation line, and a 35-second guided run. Dark palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. */
+:root{
+  color-scheme:dark;
+  --bg:#0d0f1a; --bg2:#121524; --panel:#161a2c; --panel2:#1d2238; --ink:#eceef8; --muted:#a0a6c0; --line:#2c3352;
+  --accent:#ffb547; --accent-ink:#241400; --glow:rgba(255,181,71,.24);
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#2a2140; --stage-hi:#1a1f36;
+  --gold:#e8b931; --lead:#4a5068; --ring:#35503f; --flash:#7dffb0; --trail:rgba(255,90,95,.45); --atomline:rgba(175,200,245,.45);
+  --particle-edge:#0d0f1a; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f3f2f8; --bg2:#f8f7fc; --panel:#ffffff; --panel2:#f1f0f7; --ink:#191b2c; --muted:#525670; --line:#d3d3e2;
+    --accent:#a35a00; --accent-ink:#ffffff; --glow:rgba(163,90,0,.16);
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#ece0fb; --stage-hi:#ffffff;
+    --gold:#b8860b; --lead:#9097ab; --ring:#cfe6d7; --flash:#0f9a52; --trail:rgba(212,42,60,.4); --atomline:rgba(40,70,130,.4);
+    --particle-edge:#ffffff; --shadow:rgba(25,27,44,.18);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f3f2f8; --bg2:#f8f7fc; --panel:#ffffff; --panel2:#f1f0f7; --ink:#191b2c; --muted:#525670; --line:#d3d3e2;
+  --accent:#a35a00; --accent-ink:#ffffff; --glow:rgba(163,90,0,.16);
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#ece0fb; --stage-hi:#ffffff;
+  --gold:#b8860b; --lead:#9097ab; --ring:#cfe6d7; --flash:#0f9a52; --trail:rgba(212,42,60,.4); --atomline:rgba(40,70,130,.4);
+  --particle-edge:#ffffff; --shadow:rgba(25,27,44,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:9px 16px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.top{padding-block:24px 6px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px;margin-top:14px}
+.stage{background:radial-gradient(circle at 50% 40%,var(--stage-hi),var(--bg2) 75%);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg#scene{width:100%;height:auto;display:block}
+svg text{font-family:var(--mono),monospace}
+.lbl{font-size:14px;font-weight:700;fill:var(--ink)}
+.lbls{font-size:12px;font-weight:600;fill:var(--muted)}
+.lead{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.el{fill:var(--ele);stroke:var(--particle-edge);stroke-width:.8}
+.obs{min-height:3.2em;font-size:clamp(1.05rem,2.2vw,1.3rem);font-weight:500;padding:10px 14px;border-left:4px solid var(--accent);background:var(--bg2);border-radius:0 8px 8px 0}
+.obs b{color:var(--accent)}
+.bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}}
+.ctl{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.ctl h2{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 11px;cursor:pointer;font-weight:700;font-size:.9rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);background:var(--glow);box-shadow:0 0 0 2px var(--glow)}
+.guide{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.steps{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 300px}
+.steps span{font-family:var(--mono);font-size:.74rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.steps span[aria-current="true"]{color:var(--accent);border-color:var(--accent);font-weight:700}
+.steps span.done{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--muted)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.e{background:var(--ele)} .dot.p{background:var(--pro)}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.spot{fill:var(--flash)}
+.al{fill:var(--pro);stroke:var(--particle-edge);stroke-width:.8}
+.trail{fill:none;stroke:var(--trail);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.atomedge{fill:none;stroke:var(--atomline);stroke-width:1.5;stroke-dasharray:5 5}
+.boxbg{fill:var(--panel2);stroke:var(--line)}
+</style>
+
+<header class="wrap top">
+  <div style="display:grid;gap:6px"><p class="eyebrow">Regents Chemistry · 1909–1911 · live demonstration</p><h1>Gold Foil Experiment Demo</h1><p class="muted">Fire alpha particles at gold foil, compare the prediction with the real result, then zoom in to see why.</p></div>
+  <div class="tools">
+    <button class="btn ghost sm" id="narrBtn" aria-pressed="false">Narrate: off</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="card">
+    <div class="guide">
+      <button class="btn" id="guideBtn" style="min-width:190px">▶ Guided demo (35 s)</button>
+      <div class="steps" id="steps" aria-label="Demo steps"></div>
+    </div>
+    <div class="stage"><svg id="scene" viewBox="0 0 800 400" role="img" aria-label="Gold foil experiment demonstration"></svg></div>
+    <p class="obs" id="obs" aria-live="polite"></p>
+    <div class="bench">
+      <div class="ctl"><h2>Alpha beam</h2><div class="chips" data-k="beam"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+      <div class="ctl"><h2>Gold atoms</h2><div class="chips" data-k="model"><button data-v="0">Plum pudding (prediction)</button><button data-v="1">Nuclear (real result)</button></div></div>
+      <div class="ctl"><h2>View</h2><div class="chips" data-k="view"><button data-v="0">Lab setup</button><button data-v="1">Inside one atom</button></div></div>
+    </div>
+    <div class="legend"><span><i class="dot p"></i>Positive charge (red, +): alpha particles, nucleus</span><span><i class="dot e"></i>Electron (grey, −)</span><span>Rare events are shown more often so you can see them.</span></div>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),ease=x=>x*x*(3-2*x);
+const hh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+
+/* ---------- guided script ---------- */
+const GUIDE=[[0,{beam:0,model:1,view:0},'Setup','The setup: a radioactive source fires positive alpha particles (2+) at very thin gold foil. A zinc sulfide screen around the foil flashes where each one lands.'],
+ [4,{beam:1,model:0,view:0},'Prediction','Prediction from the plum pudding model: the positive charge is spread out, so every alpha particle should pass almost straight through.'],
+ [10,{beam:1,model:1,view:0},'Result','The real result: most went straight through, but some were deflected and a very few bounced back!'],
+ [17,{beam:1,model:0,view:1},'Pudding atom','Inside a plum pudding atom: spread-out positive charge is far too weak to bounce anything back. This model can’t explain the result.'],
+ [22,{beam:1,model:1,view:1},'Nucleus','Inside Rutherford’s atom: far passes go straight through empty space, close passes bend sharply, and a head-on approach bounces back. Like charges repel.'],
+ [29,{beam:1,model:1,view:1},'Conclusion','Conclusion (Rutherford, 1911): the atom is mostly empty space, with a tiny, dense, positive nucleus that holds almost all the mass. Electrons are outside it.']];
+const GDUR=35;
+
+/* ---------- state ---------- */
+const S={still:false,narrate:false};try{const s=JSON.parse(localStorage.getItem('gold-foil-demo-v1')||'null');if(s){S.still=!!s.still;S.narrate=!!s.narrate}}catch(e){}
+const save=()=>{try{localStorage.setItem('gold-foil-demo-v1',JSON.stringify(S))}catch(e){}};
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+let C={beam:0,model:1,view:0},tau=0,gT=-1,gStep=-1,last=0,dirty=true,obsTxt='';
+
+/* ---------- lab view ---------- */
+const SX=152,FX=430,YB=200,RR=150,VEL=300,RATE=8,F1=12,F2=20,F3=28;
+function ang(n,model){const h=hh(n),g=hh(n+.5)*2-1,sg=g<0?-1:1;
+ if(!model)return g*1.2;
+ if(n===F1)return 42;if(n===F2)return -68;if(n===F3)return 152;
+ if(n<F3||h<.86)return n<F3&&h>=.86?sg*(8+Math.abs(g)*30):g*2.5;
+ if(h<.97)return sg*(8+Math.abs(g)*42);
+ if(h<.988)return sg*(60+Math.abs(g)*28);
+ return sg*(130+Math.abs(g)*28)}
+function pathOf(n,model){const jy=(hh(n+.25)-.5)*8,th=ang(n,model),a=th*Math.PI/180,dx=Math.cos(a),dyy=-Math.sin(a),b=dyy*jy,c=jy*jy-RR*RR,s=-b+Math.sqrt(b*b-c),L1=FX-SX;
+ return {th,L:L1+s,end:[FX+s*dx,YB+jy+s*dyy],pos:u=>u<L1?[SX+u,YB+jy]:[FX+(u-L1)*dx,YB+jy+(u-L1)*dyy]}}
+const pt=a=>[FX+RR*Math.cos(a*Math.PI/180),YB-RR*Math.sin(a*Math.PI/180)].map(f1).join(',');
+const RING=`M${pt(172)} A${RR},${RR} 0 1 1 ${pt(188)}`;
+function labSVG(){return `<rect x="56" y="168" width="96" height="64" rx="6" fill="var(--lead)" stroke="var(--line)"/><rect x="96" y="194" width="56" height="12" fill="var(--bg2)"/><circle cx="90" cy="200" r="10" fill="var(--accent)"/><text x="104" y="156" class="lbl" text-anchor="middle">Alpha source</text><text x="104" y="250" class="lbls" text-anchor="middle">(in a lead box)</text>
+ <path d="${RING}" fill="none" stroke="var(--ring)" stroke-width="9" stroke-linecap="round"/><line x1="546" y1="44" x2="536" y2="92" class="lead"/><text x="552" y="38" class="lbl">Zinc sulfide screen</text><text x="552" y="54" class="lbls">(flashes where hit)</text>
+ <rect x="427" y="140" width="6" height="120" rx="1" fill="var(--gold)"/><text x="430" y="284" class="lbl" text-anchor="middle">Gold foil</text><text x="430" y="300" class="lbls" text-anchor="middle">(very thin)</text>
+ <rect x="560" y="356" width="226" height="30" rx="7" class="boxbg"/><text x="673" y="376" class="lbl" text-anchor="middle">${C.model?'Real result':'Prediction: plum pudding'}</text>`}
+const alDot=(x,y)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.4" class="al"/>`;
+const flash=(x,y,o)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="5" class="spot" opacity="${f1(o)}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="13" class="spot" opacity="${(o*.25).toFixed(2)}"/>`;
+const tally=(a,b,c)=>`<rect x="14" y="12" width="200" height="84" rx="8" class="boxbg"/><text x="26" y="32" class="lbl">Flashes counted</text><text x="26" y="52" class="lbls">straight through: ${a}</text><text x="26" y="70" class="lbls">deflected: ${b}</text><text x="26" y="88" class="lbls">bounced back: ${c}</text>`;
+function labAlphas(T,model){let s='',fl='',lab='';const ct=[0,0,0],n1=Math.floor(T*RATE);
+ for(let n=0;n<=n1;n++){const u=(T-n/RATE)*VEL;if(u<0)continue;const p=pathOf(n,model);
+  if(u<p.L){const q=p.pos(u);s+=alDot(q[0],q[1])}
+  else{const th=Math.abs(p.th);ct[th<5?0:th<90?1:2]++;const age=(u-p.L)/VEL;if(age<.8)fl+=flash(p.end[0],p.end[1],1-age/.8);
+   if(model&&n===F1&&age<2.5)lab+=`<text x="${f1(p.end[0]+14)}" y="${f1(p.end[1]-4)}" class="lbl">deflected</text>`;
+   if(model&&n===F3&&age<3)lab+=`<text x="${f1(p.end[0]-14)}" y="${f1(p.end[1]-6)}" class="lbl" text-anchor="end">bounced back!</text>`}}
+ return {svg:fl+s+lab,ct}}
+function staticLab(model){const A=model?[0,1.2,-1.2,2.2,-2.2,.5,-.6,3,-3,1.8,22,-36,42,-118,150]:[0,.4,-.4,.8,-.8,1,-1,.2,-.2,.6];let s='';
+ A.forEach((th,i)=>{const jy=(i%5-2)*1.6,a=th*Math.PI/180,dx=Math.cos(a),dyy=-Math.sin(a),b=dyy*jy,c=jy*jy-RR*RR,k=-b+Math.sqrt(b*b-c),ex=FX+k*dx,ey=YB+jy+k*dyy;
+  s+=`<polyline points="${SX},${f1(YB+jy)} ${FX},${f1(YB+jy)} ${f1(ex)},${f1(ey)}" class="trail" opacity=".8"/>`+flash(ex,ey,1)});
+ if(model)s+=`<text x="${f1(FX+RR*Math.cos(150*Math.PI/180)-14)}" y="${f1(YB-RR*Math.sin(150*Math.PI/180)-6)}" class="lbl" text-anchor="end">bounced back!</text><text x="${f1(FX+RR*Math.cos(42*Math.PI/180)+14)}" y="${f1(YB-RR*Math.sin(42*Math.PI/180)-4)}" class="lbl">deflected</text>`;
+ return s+(model?tally('most','some','very few'):tally('all','none','none'))}
+
+/* ---------- atom view ---------- */
+const NX=430,NY=200,KK=4.5,V0=220,TRC={};
+function traj(b){if(TRC[b])return TRC[b];let x=20,y=NY+b,vx=V0,vy=0;const K=KK*V0*V0,dt=1/1200,pts=[[x,y]];
+ for(let i=1;i<=6000;i++){const rx=x-NX,ry=y-NY,r2=rx*rx+ry*ry,f=K/(r2*Math.sqrt(r2));vx+=f*rx*dt;vy+=f*ry*dt;x+=vx*dt;y+=vy*dt;if(i%20===0)pts.push([x,y]);if(x<-20||x>820||y<-20||y>420)break}
+ pts.push([x,y]);return TRC[b]={pts,defl:Math.abs(Math.atan2(vy,vx)*180/Math.PI)}}
+function pudTraj(b){const k='p'+b;if(TRC[k])return TRC[k];const pts=[],sg=b<0?-1:1;for(let x=20;x<=800;x+=V0/60)pts.push([x,NY+b+sg*1.5*ease(clamp((x-300)/260,0,1))]);return TRC[k]={pts,defl:.4}}
+const aDot=(x,y)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="5" class="al"/><text x="${f1(x)}" y="${f1(y+3)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--particle-edge)">+</text>`;
+const eDot=(x,y)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="6" class="el"/><text x="${f1(x)}" y="${f1(y+3.5)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--particle-edge)">−</text>`;
+function drawTraj(tr,u,op){const n=tr.pts.length,idx=Math.floor(u*60);if(idx<0)return'';const k=Math.min(idx,n-1);
+ let s=k>0?`<polyline points="${tr.pts.slice(0,k+1).map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" class="trail" opacity="${op}"/>`:'';if(idx<n-1)s+=aDot(tr.pts[k][0],tr.pts[k][1]);return s}
+const BL=[[0,-125],[.5,125],[1,-60],[1.5,60],[2.2,-20],[2.8,9],[3.5,0],[4.2,3],[4.8,-105],[5.3,105]],CYC=8;
+const E4=[[-95,-75],[55,-130],[120,35],[-40,118],[-138,25],[100,-80],[25,140],[-75,-128],[140,-20],[-115,80],[75,95],[-20,-40]];
+function atomSVG(){let s='';
+ if(C.model){s+=`<circle cx="${NX}" cy="${NY}" r="160" class="atomedge"/>`;E4.forEach(([x,y])=>s+=eDot(NX+x,NY+y));s+=`<circle cx="${NX}" cy="${NY}" r="5" fill="var(--pro)" stroke="var(--particle-edge)"/><line x1="438" y1="${NY}" x2="476" y2="${NY}" class="lead"/><text x="480" y="${NY+4}" class="lbl">nucleus (+)</text><text x="786" y="392" class="lbls" text-anchor="end">Nucleus drawn thousands of times too big to see.</text>`}
+ else{s+=`<defs><radialGradient id="pud" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="var(--pro)" stop-opacity=".3"/><stop offset="1" stop-color="var(--pro)" stop-opacity=".1"/></radialGradient></defs><circle cx="${NX}" cy="${NY}" r="160" fill="url(#pud)" stroke="var(--pro)" stroke-width="1.5" stroke-opacity=".6"/>`;
+  for(let i=0;i<26;i++){const a=i*2.4,rr=16+((i*37)%136);s+=`<text x="${f1(NX+rr*Math.cos(a))}" y="${f1(NY+4+rr*Math.sin(a))}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pro)" opacity=".6">+</text>`}
+  E4.forEach(([x,y])=>s+=eDot(NX+x,NY+y));s+=`<text x="786" y="392" class="lbls" text-anchor="end">positive charge spread through the whole atom</text>`}
+ s+=`<rect x="14" y="10" width="${C.model?250:292}" height="28" rx="7" class="boxbg"/><text x="26" y="29" class="lbl">${C.model?'Rutherford’s nuclear atom':'Thomson’s plum pudding atom'}</text>`;
+ if(C.beam){const tr=b=>C.model?traj(b):pudTraj(b);
+  if(still())BL.forEach(([,b])=>s+=drawTraj(tr(b),99,.8));
+  else BL.forEach(([t0,b])=>{const u=((tau-t0)%CYC+CYC)%CYC;if(tau>=t0)s+=drawTraj(tr(b),u,1)})}
+ if(C.model&&C.beam)s+=`<rect x="14" y="340" width="318" height="52" rx="7" class="boxbg"/><text x="26" y="356" class="lbls">far from the nucleus → straight</text><text x="26" y="371" class="lbls">close to the nucleus → bent sharply</text><text x="26" y="386" class="lbls">aimed at the nucleus → bounced back</text>`;
+ return s}
+
+/* ---------- observation ---------- */
+function observe(){if(!C.beam)return 'The alpha beam is off. <b>Switch it on.</b>';
+ if(!C.view)return C.model?'Real result: most alpha particles go straight through, some are deflected, and a very few bounce back. <b>Something small, dense, and positive must be inside each atom.</b>':'Prediction (plum pudding): the positive charge is spread out, so its push is weak. <b>Every alpha particle should pass almost straight through.</b>';
+ return C.model?'Nuclear atom: far from the nucleus, particles go straight (empty space). Close to it, they bend sharply, and head-on they bounce back. <b>Like charges repel.</b>':'Plum pudding atom: spread-out positive charge pushes too weakly to turn anything around. <b>This model can’t explain the bounce-backs.</b>'}
+
+function draw(){let s='';
+ if(!C.view){s=labSVG();if(C.beam){if(still())s+=staticLab(C.model);else{const r=labAlphas(tau,C.model);s+=r.svg+tally(r.ct[0],r.ct[1],r.ct[2])}}}
+ else s=atomSVG();
+ $('#scene').innerHTML=s;
+ if(gStep>=0)setObs(GUIDE[gStep][3]);else setObs(observe());
+ $('#guideBtn').textContent=still()?(gStep<0?'▶ Guided steps':gStep>=GUIDE.length-1?'↻ Start guided steps':'Next guided step ▶'):gT>=0?'■ Stop guided demo':'▶ Guided demo (35 s)'}
+function speak(txt){if(!S.narrate||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(txt))}catch(e){}}
+function setObs(html){if(html===obsTxt)return;obsTxt=html;$('#obs').innerHTML=html;speak($('#obs').textContent)}
+function syncChips(){$$('.chips').forEach(g=>{const k=g.dataset.k;[...g.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===C[k])))})}
+function setC(n){const ch=Object.keys(n).some(k=>n[k]!==C[k]);C={...C,...n};if(ch)tau=0;syncChips();dirty=true}
+function renderSteps(){$('#steps').innerHTML=GUIDE.map((g,i)=>`<span ${i===gStep?'aria-current="true"':''} class="${i<gStep?'done':''}">${i+1}. ${g[2]}</span>`).join('')}
+function guideTick(){let i=0;GUIDE.forEach((g,j)=>{if(gT>=g[0]-1e-6)i=j});if(i!==gStep){gStep=i;setC(GUIDE[i][1]);renderSteps()}}
+function startGuide(){gT=0;gStep=-1;guideTick();dirty=true}
+function stopGuide(){gT=-1;renderSteps();dirty=true}
+function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+ if(gT>=0){gT+=dt;if(gT>=GDUR){gT=-1;renderSteps()}else guideTick();dirty=true}
+ if(!still()&&C.beam){tau+=dt;dirty=true}
+ if(dirty){dirty=false;draw()}requestAnimationFrame(frame)}
+$('#guideBtn').onclick=()=>{if(still()){const n=gStep<0||gStep>=GUIDE.length-1?0:gStep+1;gT=-1;gStep=n;setC(GUIDE[n][1]);renderSteps();dirty=true;return}
+ gT>=0?stopGuide():startGuide()};
+$$('.chips').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(gT>=0)stopGuide();gStep=-1;renderSteps();setC({[g.dataset.k]:+b.dataset.v})});
+document.addEventListener('keydown',e=>{if(e.key===' '&&!/BUTTON|INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();$('#guideBtn').click()}});
+const applyNarr=()=>{$('#narrBtn').setAttribute('aria-pressed',String(S.narrate));$('#narrBtn').textContent='Narrate: '+(S.narrate?'on':'off')};
+if(!('speechSynthesis' in window))$('#narrBtn').hidden=true;
+$('#narrBtn').onclick=()=>{S.narrate=!S.narrate;save();applyNarr();if(!S.narrate){try{speechSynthesis.cancel()}catch(e){}}else speak($('#obs').textContent)};
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion();if(still())gT=-1;renderSteps();obsTxt='';dirty=true};
+/* theme: Auto (host/system) → Light → Dark */
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const tp=localStorage.getItem('theme-pref');if(THEMES.includes(tp))themePref=tp}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme();dirty=true};
+applyTheme();applyMotion();applyNarr();syncChips();renderSteps();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
